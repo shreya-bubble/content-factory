@@ -1,0 +1,8 @@
+# Style sample for posts on X. Paste a post you like under full_text and set
+# status to locked to use it.
+anchors: []
+# anchors:
+#   - id: my_best_post
+#     status: locked
+#     full_text: |
+#       Paste the post here.

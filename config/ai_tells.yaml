@@ -1,0 +1,198 @@
+# Patterns that make writing sound AI-generated. Every draft is checked
+# against these and rewritten if one shows up. Set active: false to switch
+# a rule off.
+
+rules:
+- name: em_dash
+  active: true
+  description: Em dashes and en dashes read as AI-written.
+  detector:
+    type: regex
+    pattern: '[—–]'
+    flags: ''
+  fix: Use a comma, period, parenthesis or colon.
+- name: not_just_but_also
+  active: true
+  description: '''Not just X but also Y'' avoids picking a point.'
+  detector:
+    type: regex
+    pattern: (?i)not just .{1,80}? but also
+    flags: ''
+  fix: Keep the stronger point, or write two sentences.
+- name: consecutive_short_sentences
+  active: true
+  description: Four or more very short sentences in a row sound choppy.
+  detector:
+    type: custom
+    function: count_consecutive_short_sentences
+    params:
+      max_words: 3
+      threshold: 4
+  fix: Join some of them, or add a concrete detail.
+- name: short_sentence_density
+  active: true
+  description: Too many sentences of five words or fewer.
+  detector:
+    type: custom
+    function: check_short_sentence_density
+    params:
+      max_words: 5
+      max_density: 0.3
+  fix: Join or expand the short ones. Keep a few for emphasis.
+- name: announce_and_reveal
+  active: true
+  description: Openers like 'here's the thing' announce a point instead of making it.
+  detector:
+    type: regex
+    pattern: (?i)(here'?s (the thing|the truth|the deal|the kicker|the reality|the point|the fact|the
+      kicker|the catch|the secret|the hard part)|the truth is,?|the reality is,?|the bottom line is,?|at
+      the end of the day,?)
+    flags: ''
+  fix: Delete the opener and start with the point.
+- name: imagine_if
+  active: true
+  description: '''Imagine if'' and ''picture this'' add nothing.'
+  detector:
+    type: regex
+    pattern: (?i)(imagine if|picture this|think about this for a moment|envision)
+    flags: ''
+  fix: Start with the concrete thing.
+- name: hype_words
+  active: true
+  description: Hype words such as 'game-changer' and 'revolutionary'.
+  detector:
+    type: regex
+    pattern: (?i)(game[- ]changer|game[- ]changing|revolutionary|empowering|holistic wellness|your journey|transformative|life[-
+      ]changing|unlock your)
+    flags: ''
+  fix: Say what actually changes, in specific terms.
+- name: delve_and_navigate
+  active: true
+  description: '''Delve'' and ''navigate the landscape'' read as AI-written.'
+  detector:
+    type: regex
+    pattern: (?i)(delve|delving|navigating the (complexit|landscape|realm|nuances|intricac)|navigate the
+      (complexit|landscape|realm|nuances|intricac))
+    flags: ''
+  fix: Use plain verbs.
+- name: in_todays_world
+  active: true
+  description: Empty scene-setting such as 'in today's fast-paced world'.
+  detector:
+    type: regex
+    pattern: (?i)(in today'?s (fast[- ]paced|modern|busy|ever[- ]changing) world|in a world where|now
+      more than ever|more than ever before|in the modern era)
+    flags: ''
+  fix: Cut it and start with the specific thing.
+- name: its_worth_noting
+  active: true
+  description: Filler such as 'it's worth noting that'.
+  detector:
+    type: regex
+    pattern: (?i)(it'?s (important|worth) (to )?(note|mention(ing)?) that|as we all know|it goes without
+      saying|needless to say|worth noting that)
+    flags: ''
+  fix: Delete the filler and keep the rest.
+- name: lets_dive_in
+  active: true
+  description: '''Let''s dive in'' announces structure instead of having it.'
+  detector:
+    type: regex
+    pattern: (?i)(let'?s (dive in|dive into|unpack|explore|break (it|this) down|take a (closer )?look)|let
+      me (walk|take) you through)
+    flags: ''
+  fix: Delete it and start.
+- name: literary_slop
+  active: true
+  description: Flowery phrases such as 'rich tapestry' and 'testament to'.
+  detector:
+    type: regex
+    pattern: (?i)(rich tapestry|tapestry of|beacon of|testament to|in the realm of|weaving together|weave(s|d)?
+      (a|the) tapestry|symphony of|orchestrat(e|ed|ing))
+    flags: ''
+  fix: Use concrete language.
+- name: moreover_furthermore
+  active: true
+  description: Stiff connectors such as 'Moreover,' and 'Furthermore,'.
+  detector:
+    type: regex
+    pattern: (?im)(^|\n|\. )(Moreover|Furthermore|Additionally|In essence|Fundamentally|Consequently|Subsequently|Notably|Indeed|Interestingly),
+    flags: ''
+  fix: Start the sentence without the connector.
+- name: this_is_where_x_comes_in
+  active: true
+  description: '''This is where X comes in'' is a tutorial cliche.'
+  detector:
+    type: regex
+    pattern: (?i)(this is where .{1,40}? comes in|that'?s where .{1,40}? comes in|enter .{1,30}?\.)
+    flags: ''
+  fix: Say what X does.
+- name: contrastive_antithesis
+  active: true
+  description: '''This is not X. It''s Y.'' is overused by AI.'
+  detector:
+    type: regex
+    pattern: (?i)(\b(is|are|was|were|it'?s|this is|that is|it is|that was|this was)\s+not\b|\bisn'?t\b|\baren'?t\b|\bwasn'?t\b|\bweren'?t\b)\s+(a
+      |an |the )?[\w][\w\s,'"-]{3,120}[.!]\s+(it'?s\s|this is\s|that is\s|it is\s|it was\s|this was\s|that
+      was\s|[\w'-]+(?:\s+[\w'-]+){0,3}\s+(is|are|was|were|do|does|did|has|have|had|will|can)\s)
+    flags: ''
+  fix: Drop the negative half and state the point.
+- name: anaphora_repetition
+  active: true
+  description: Two sentences in a row start with the same words.
+  detector:
+    type: custom
+    function: detect_anaphora
+    params:
+      min_prefix_words: 2
+      min_run: 2
+  fix: Change one opening, or join the sentences.
+- name: the_problem_is
+  active: true
+  description: '''The problem is'' delays the point.'
+  detector:
+    type: regex
+    pattern: (?im)(^|\.\s+|\n)(the\s+(problem|issue|thing|reality|fact|point|truth)\s+is[,\s])
+    flags: ''
+  fix: State the point directly.
+- name: let_me_explain
+  active: true
+  description: '''Let me explain'' and ''hear me out'' stall.'
+  detector:
+    type: regex
+    pattern: (?i)(let me explain|hear me out|bear with me|stay with me(,|\.)|allow me to (explain|elaborate))
+    flags: ''
+  fix: Delete it and explain.
+- name: engagement_bait_close
+  active: true
+  description: Endings such as 'Thoughts?' and 'What do you think?'.
+  detector:
+    type: regex
+    pattern: (?i)(what do you think\??|let me know (in the comments|your thoughts)|agree\? disagree\?|thoughts\?|sound
+      off|drop a comment)
+    flags: ''
+  fix: End on a specific action or on the point itself.
+- name: pro_tip
+  active: true
+  description: '''Pro tip'' and ''hot take'' sound like filler.'
+  detector:
+    type: regex
+    pattern: (?i)(pro[- ]tip:?|quick tip:?|here'?s a tip:?|hot take:?|hot tip:?)
+    flags: ''
+  fix: State the tip as a normal sentence.
+- name: look_comma
+  active: true
+  description: '''Look,'' as an opener is fake casual.'
+  detector:
+    type: regex
+    pattern: (?im)(^|\n|\. )Look,
+    flags: ''
+  fix: Delete it.
+- name: step_numbered_tutorial
+  active: true
+  description: '''Step 1: Step 2:'' structure.'
+  detector:
+    type: regex
+    pattern: (?im)^(step|phase) (1|2|3|4|5|one|two|three|four|five)[:\.]
+    flags: ''
+  fix: Write the steps as prose.

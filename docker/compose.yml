@@ -1,0 +1,54 @@
+# Local dev stack for Content Factory.
+# Ports are offset (5433, 6380, 5000) to avoid collisions with other services.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: content-factory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: content_factory
+      POSTGRES_PASSWORD: content_factory
+      POSTGRES_DB: content_factory
+    ports:
+      - "5433:5432"
+    volumes:
+      - ../postgres-data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "content_factory"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: content-factory-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - ../redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    container_name: content-factory-postiz
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      MAIN_URL: "http://localhost:5000"
+      FRONTEND_URL: "http://localhost:5000"
+      NEXT_PUBLIC_BACKEND_URL: "http://localhost:5000/api"
+      DATABASE_URL: "postgresql://content_factory:content_factory@postgres:5432/postiz"
+      REDIS_URL: "redis://redis:6379"
+      JWT_SECRET: "change-me-in-prod"
+      # Auto-engagement features must stay OFF — fake engagement costs a brand its credibility.
+      # Do not enable POSTIZ_AUTO_LIKE, POSTIZ_AUTO_COMMENT, or similar.
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../postiz-data:/app/data

@@ -1,0 +1,81 @@
+# Caddy reverse proxy for Postiz on the content-factory EC2.
+#
+# Caddy auto-provisions Let's Encrypt certs via the HTTP-01 challenge; this
+# requires:
+#   1. ${POSTIZ_DOMAIN} (e.g. postiz.example.com) resolves to your server's address
+#   2. EC2 security group allows 80/tcp + 443/tcp from 0.0.0.0/0
+#   3. ${ACME_EMAIL} is a real address LE can email if a cert is about to
+#      expire and renewal is broken
+#
+# OAuth callbacks LinkedIn + Meta will hit:
+#   https://${POSTIZ_DOMAIN}/integrations/social/linkedin
+#   https://${POSTIZ_DOMAIN}/integrations/social/instagram
+# Add those exact URLs to the LinkedIn + Meta developer apps' allowed
+# redirect URI lists, otherwise the wiring fails on first connect.
+
+{
+    email {$ACME_EMAIL}
+    # Acme is on by default in production. Drop to `acme_ca https://acme-staging-v02.api.letsencrypt.org/directory`
+    # while testing if you don't want to burn LE issuance quota.
+}
+
+{$POSTIZ_DOMAIN} {
+    encode zstd gzip
+
+    # Postiz public HTTP API (`/public/v1/*`) is served by the NestJS backend
+    # on :3000, NOT the Next.js frontend on :5000. Hitting :5000 with these
+    # paths returns 307 -> /auth because the frontend has no matching route
+    # and falls through to the auth gate. Route them straight to the backend.
+    # Auth is the raw API key in `Authorization` (no Bearer prefix); the
+    # backend validates it itself.
+    @publicapi path /public/v1/*
+    handle @publicapi {
+        reverse_proxy cf_postiz:3000 {
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Postiz websockets for live UI (post status, queue updates).
+    @websockets {
+        header Connection *Upgrade*
+        header Upgrade websocket
+    }
+    reverse_proxy @websockets cf_postiz:5000
+
+    # Uploaded media (/uploads/*) is fetched by Meta Graph API and LinkedIn's
+    # media downloaders. Postiz's internal nginx adds a strict CSP header
+    # (`sandbox`, `default-src 'none'`) intended for HTML rendering — Meta's
+    # IG media fetcher chokes on it and returns
+    # error_subcode 2207052 ("Only photo or video can be accepted as media
+    # type"). Strip CSP + sniff-block headers and add a permissive CORS
+    # response so external fetchers see a plain image asset.
+    @uploads path /uploads/*
+    handle @uploads {
+        reverse_proxy cf_postiz:5000 {
+            header_down -Content-Security-Policy
+            header_down -X-Content-Type-Options
+            header_down +Access-Control-Allow-Origin "*"
+            header_down +Cache-Control "public, max-age=86400"
+        }
+    }
+
+    # API + UI traffic — same upstream as websockets/uploads. Wrapped in a
+    # `handle` so it acts as an explicit fallback and does not race with the
+    # @publicapi/@uploads handle blocks above (mixing bare reverse_proxy with
+    # `handle` causes both routes to fire for the same path).
+    handle {
+        reverse_proxy cf_postiz:5000 {
+            # Pass through real client IP so Postiz logs reflect the actual caller
+            # rather than the Caddy container address.
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    # Generous timeouts — Postiz Reels/video upload can take a while when
+    # rendering on the IG side.
+    request_body {
+        max_size 200MB
+    }
+}

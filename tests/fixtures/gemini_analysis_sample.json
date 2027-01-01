@@ -1,0 +1,14 @@
+{
+  "topics": ["sourdough", "baking"],
+  "hook_style": "shock-stat",
+  "structure": "problem-agitate-solve",
+  "pacing_notes": "Fast-talking, 4 beats in 18 seconds, no pauses.",
+  "sentiment_to_brand": "neutral",
+  "visual_signature": {
+    "hook_frames": "Tight close-up on creator, eye contact, white wall",
+    "cut_rhythm": "3 hard cuts in 12s",
+    "on_screen_text_style": "Yellow sans-serif, bottom-third, ALL CAPS",
+    "lighting_notes": "Warm bedroom, single key from window-left",
+    "pacing": "Fast-talking, no pauses"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "_comment": "Fill in {reel_id: grade} where reel_id is the directory name under state/reels_lane_a/<date>/<reel_id>/ and grade is one of ship/tune/reshoot. Copy this file to human_verdicts.json (gitignored) before filling in verdicts.",
+  "day001": "tune",
+  "day002": "ship",
+  "day003": "tune",
+  "day004": "reshoot",
+  "day005": "tune"
+}

@@ -1,0 +1,31 @@
+# START HERE. Everything the factory writes is based on this file.
+# Fill in each line. Anything left blank is simply not mentioned to the writer.
+
+name: ""             # e.g. "Sunrise Bakery"
+about: ""            # what you do, in one or two sentences
+audience: ""         # who the posts are for
+website: ""          # e.g. "https://example.com"
+call_to_action: ""   # what readers should do, e.g. "Message us on Instagram"
+visual_style: ""     # how pictures should look, e.g. "bright kitchens, warm colours"
+presenter: ""        # who speaks in the reels, e.g. "a friendly baker in her 30s"
+
+# Picture of the presenter for reels. Put the file in the assets folder.
+# Use someone who has agreed to it, or a made-up face.
+presenter_picture: "assets/presenter.png"
+
+# Colours for text on pictures and videos. Change these to your own.
+colours:
+  accent: "#2F6FED"            # bars, labels and your brand name
+  text: "#1F2933"              # main text
+  card: "#FFFFFF"              # box behind the text
+  video_background: "#14181F"
+  video_text: "#F5F5F5"
+  video_accent: "#6EA8FE"      # key words in videos
+
+# Words the voice gets wrong, written the way they sound.
+pronunciations: {}   # e.g. {Nguyen: "win"}
+spell_out: []        # said letter by letter, e.g. [FAQ, DIY]
+
+# Facts the writer must respect.
+true_facts: []       # e.g. ["We deliver in Delhi only"]
+never_claim: []      # e.g. ["That we ship abroad"]

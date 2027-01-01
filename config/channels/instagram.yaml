@@ -1,0 +1,102 @@
+# How Instagram posts are written and when they go out.
+# Your brand details come from config/brand.yaml.
+
+persona: ""            # optional: describe the voice, e.g. "like a helpful friend"
+
+tone:
+  - "clear and friendly"
+  - "specific, with real details and examples"
+
+non_negotiable_test:
+  name: "save and share test"
+  question: "Would someone in the audience save this post or send it to a friend?"
+
+length:
+  max_chars: 2100      # Instagram's limit is 2200
+  target_words: [80, 200]
+
+forbidden:
+  - "more than 8 hashtags"
+  - "asking for comments without a reason"
+
+hook:
+  selection_criteria:
+    - "makes sense in the first 125 characters, before the 'more' link"
+    - "the post delivers what the first line promises"
+  forbidden_hooks:
+    - "a question you answer straight away"
+
+cta:
+  strategy: "one clear action"
+  reader_action_examples: []
+  signup_phrasing_examples: []
+  forbidden_always: []   # phrases that must never appear
+
+# To use a sample of your own writing as the style guide, fill this in.
+# anchors:
+#   - id: my_best_post
+#     status: locked
+#     register_patterns: ["short paragraphs", "starts with a story"]
+anchors: []
+
+reels:
+  caption_max_chars: 280
+  caption_strategy: "Short caption: one or two lines, the call to action, then hashtags."
+  locked_rules:
+    length: "25 seconds at most, which is about 60 spoken words."
+    hook: >-
+      Write three versions, each with a different kind of opening. Choose from:
+      start mid-story, before and after, a recognisable moment, a common mistake,
+      something few people mention, a how-to, or a short list.
+    one_point: "Make one point per reel."
+    no_invented_results: "Do not invent numbers, results or testimonials."
+    no_dashes: "No dashes as punctuation in the script or the caption."
+
+# Posting times in India time. At most 4 carousels a day are scheduled.
+playbook:
+  weekly_split:
+    instagram_brand:     # the code's name for your Instagram account
+      default_time_ist: "10:00"
+      slots:
+        - {day: mon, time_ist: "09:00", template: carousel}
+        - {day: mon, time_ist: "13:00", template: carousel}
+        - {day: mon, time_ist: "19:00", template: carousel}
+        - {day: mon, time_ist: "21:00", template: carousel_overflow}
+        - {day: mon, time_ist: "19:00", template: video}
+        - {day: mon, time_ist: "21:00", template: video}
+        - {day: tue, time_ist: "09:00", template: carousel}
+        - {day: tue, time_ist: "13:00", template: carousel}
+        - {day: tue, time_ist: "19:00", template: carousel}
+        - {day: tue, time_ist: "21:00", template: carousel_overflow}
+        - {day: tue, time_ist: "19:00", template: video}
+        - {day: tue, time_ist: "21:00", template: video}
+        - {day: wed, time_ist: "09:00", template: carousel}
+        - {day: wed, time_ist: "13:00", template: carousel}
+        - {day: wed, time_ist: "19:00", template: carousel}
+        - {day: wed, time_ist: "21:00", template: carousel_overflow}
+        - {day: wed, time_ist: "19:00", template: video}
+        - {day: wed, time_ist: "21:00", template: video}
+        - {day: thu, time_ist: "09:00", template: carousel}
+        - {day: thu, time_ist: "13:00", template: carousel}
+        - {day: thu, time_ist: "19:00", template: carousel}
+        - {day: thu, time_ist: "21:00", template: carousel_overflow}
+        - {day: thu, time_ist: "19:00", template: video}
+        - {day: thu, time_ist: "21:00", template: video}
+        - {day: fri, time_ist: "09:00", template: carousel}
+        - {day: fri, time_ist: "13:00", template: carousel}
+        - {day: fri, time_ist: "19:00", template: carousel}
+        - {day: fri, time_ist: "21:00", template: carousel_overflow}
+        - {day: fri, time_ist: "19:00", template: video}
+        - {day: fri, time_ist: "21:00", template: video}
+        - {day: sat, time_ist: "09:00", template: carousel}
+        - {day: sat, time_ist: "13:00", template: carousel}
+        - {day: sat, time_ist: "19:00", template: carousel}
+        - {day: sat, time_ist: "21:00", template: carousel_overflow}
+        - {day: sat, time_ist: "19:00", template: video}
+        - {day: sat, time_ist: "21:00", template: video}
+        - {day: sun, time_ist: "09:00", template: carousel}
+        - {day: sun, time_ist: "13:00", template: carousel}
+        - {day: sun, time_ist: "19:00", template: carousel}
+        - {day: sun, time_ist: "21:00", template: carousel_overflow}
+        - {day: sun, time_ist: "19:00", template: video}
+        - {day: sun, time_ist: "21:00", template: video}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>content-factory.scheduler</string>
+
+    <!-- __REPO__ is filled in by the setup script. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO__/scripts/run_scheduler.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+
+    <!-- Auto-start when the user logs in. -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Auto-restart when the process exits (this is the watchdog). -->
+    <key>KeepAlive</key>
+    <true/>
+
+    <!-- If the process crashes immediately, wait this long before retry.
+         Prevents tight-loop crashes from burning CPU. 30s is enough for
+         a Docker container restart. -->
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <!-- Capture all stdout + stderr to the same log file the manual
+         scheduler used, so existing tooling (Monitor filter, grep) keeps
+         working unchanged. -->
+    <key>StandardOutPath</key>
+    <string>/tmp/cf_scheduler.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/cf_scheduler.log</string>
+
+    <!-- launchd typically gives the process a minimal environment. We
+         export what the wrapper needs explicitly. -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <!-- Don't run when the user is logged out (this is a session-scoped
+         agent, not a system-wide daemon). Keeps the security profile
+         simple — no sudo needed. -->
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

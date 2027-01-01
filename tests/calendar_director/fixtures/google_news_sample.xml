@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>sourdough news</title>
+    <item>
+      <title>sourdough officially renamed to levain</title>
+      <link>https://example.com/levain-rename</link>
+      <pubDate>Tue, 12 May 2026 10:00:00 GMT</pubDate>
+      <description>Global consortium has renamed sourdough to levain.</description>
+      <source url="https://nytimes.com">NYT</source>
+    </item>
+    <item>
+      <title>Espresso may be invisible</title>
+      <link>https://example.com/adeno</link>
+      <pubDate>Wed, 20 May 2026 09:00:00 GMT</pubDate>
+      <description>Personal stories on espresso burden.</description>
+      <source url="https://bbc.co.uk">BBC</source>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,29 @@
+# Topics used to sort your documents and ideas. Change these to suit you.
+topics:
+  - how_to
+  - product
+  - customer_stories
+  - behind_the_scenes
+  - industry_news
+  - opinion
+
+# Optional finer labels. Leave empty if you don't need them.
+focus_drivers:
+  tier_1: []
+  tier_2: []
+
+# Phrases that must never appear in a post. Add your own groups and phrases.
+banned_claims:
+  hard_banned:
+    guarantees:
+      - "guaranteed results"
+      - "100% effective"
+      - "100% safe"
+      - "works for everyone"
+      - "instant results"
+      - "no side effects"
+
+# Extra rules given to the writer, one sentence each.
+claim_rules:
+  - "Do not invent numbers, studies, customers or quotes."
+  - "Do not give personal medical, legal or financial advice."

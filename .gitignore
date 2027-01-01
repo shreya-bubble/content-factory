@@ -1,0 +1,35 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
+scratch/
+scrape_dumps/
+postiz-data/
+postgres-data/
+redis-data/
+generated_images/
+credentials/
+.gdoc_cache/
+
+# Pictures of people — keep them out of git.
+assets/presenter.*
+
+# Runtime state (reel render state, packet poller state, audit artefacts).
+# Machine-managed, rebuilds from source. Never commit.
+state/
+
+# Reference videos — large binaries, store in S3/R2 not git.
+content_drafts/references/
+
+# Our own documents (may hold private information)
+our_data/

@@ -1,0 +1,24 @@
+# Writing rules for every post on every channel.
+
+forbidden_characters:
+  em_dash:
+    char: "—"
+    fix: "Use a comma, or split into two sentences."
+  en_dash:
+    char: "–"
+    fix: "Use a comma or a period."
+  ellipsis:
+    char: "…"
+    fix: "Rewrite or use a period."
+
+# The factory's own working words, which should not show up in posts.
+# Add any words you don't want to see.
+banned_jargon:
+  - atom
+  - atoms
+  - draft
+  - drafts
+  - signal
+  - signals
+  - brief
+  - briefs

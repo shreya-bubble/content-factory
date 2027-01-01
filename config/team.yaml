@@ -1,0 +1,22 @@
+# People the bot can name or tag in Slack. Anyone can approve a post,
+# whether or not they are listed here.
+#
+# Example:
+# team:
+#   - key: sam
+#     slack_user_id: U0123456789
+#     display_name: "Sam"
+#     real_name: "Sam Roy"
+#     role: "writer"
+
+team: []
+
+# Experts whose own work you quote. Same fields as above, plus
+# linkedin_profile_url if you want them tagged on LinkedIn.
+doctors: []
+
+# Keys of the people to tag when a post goes live.
+boost_squad: []
+
+# Keys of the people the bot should not reply to.
+bot_do_not_reply: []

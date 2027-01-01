@@ -1,0 +1,16 @@
+# How ideas are ranked. Each idea is scored 0 to 100 on every line below.
+# The names are fixed in the code, so change the numbers only.
+
+brand_fit: 0.22          # fits your brand and audience
+resonance: 0.18               # people would share it
+credibility: 0.15             # you have standing to say it
+velocity: 0.10                # fresh or trending
+repeat_risk_penalty: 0.10     # subtracted if you covered it recently
+opinion_extremity: 0.12       # has a clear point of view
+evidence_deliverability: 0.13 # you can back it up
+
+threshold_for_slack: 40       # ideas scoring below this are not sent to Slack
+
+# Where drafts from scored ideas may go. linkedin_brand is the code's name
+# for your LinkedIn page.
+allowed_channels: [linkedin_brand]

@@ -1,0 +1,56 @@
+# How LinkedIn posts are written and when they go out.
+# Your brand details come from config/brand.yaml.
+
+persona: ""            # optional: describe the voice, e.g. "a practical expert"
+
+tone:
+  - "clear and direct"
+  - "specific, with real details and examples"
+
+non_negotiable_test:
+  name: "forward test"
+  question: "Would someone in the audience forward this to a colleague or friend?"
+
+length:
+  max_chars: 2900      # LinkedIn's limit is 3000
+  target_words: [150, 400]
+
+forbidden:
+  - "more than 3 hashtags"
+
+hook:
+  selection_criteria:
+    - "gives a reason to click 'see more' within 210 characters"
+    - "the post delivers what the first line promises"
+  forbidden_hooks:
+    - "'excited to share', 'thrilled to announce'"
+
+cta:
+  strategy: "one clear action"
+  reader_action_examples: []
+  signup_phrasing_examples: []
+  forbidden_always: []   # phrases that must never appear
+
+# To use a sample of your own writing as the style guide, fill this in.
+# full_text is used when drafting from documents, register_patterns when
+# drafting from the calendar.
+# anchors:
+#   - id: my_best_post
+#     status: locked
+#     register_patterns: ["short paragraphs", "starts with a story"]
+#     full_text: |
+#       Paste the post here.
+anchors: []
+
+# Posting times in India time.
+playbook:
+  atomization:
+    rule: "One idea per post."
+    hook_first_n_chars: 210
+    max_sentences_per_paragraph: 2
+  external_links:
+    penalty: "Links in the post body reduce reach."
+  weekly_split:
+    linkedin_brand:      # the code's name for your LinkedIn page
+      default_time_ist: "10:30"
+      slots: []

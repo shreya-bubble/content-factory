@@ -1,0 +1,21 @@
+# Where the factory reads from.
+
+internal:
+  # Your own documents. Put files in our_data/docs.
+  content_factory_docs:
+    enabled: true
+    path: "{content_factory_docs_path}"
+    tier: internal_product
+    # To credit a document to someone, list it here:
+    # priority_docs:
+    #   - filename: "Customer survey.docx"
+    #     primary_author: "Sam"
+    priority_docs: []
+
+external:
+  reddit:
+    enabled: false
+    subreddits: []
+  google_trends:
+    enabled: false
+    terms: []

@@ -1,0 +1,38 @@
+{
+  "overall_grade": "tune",
+  "per_beat": {
+    "b01": {
+      "beat_id": "b01",
+      "grade": "ship",
+      "reason": "hook lands within 2s",
+      "suggested_fix": "",
+      "attributed_skill": "beat_writer"
+    },
+    "b02": {
+      "beat_id": "b02",
+      "grade": "tune",
+      "reason": "typography stretched past safe width",
+      "suggested_fix": "reduce fitted_size by 4px",
+      "attributed_skill": "compositor"
+    }
+  },
+  "deterministic_checks": {
+    "subtitle_ok": true,
+    "audio_rms_ok": true,
+    "duration_drift_ok": true,
+    "watchlist_pronunciation_ok": true,
+    "shot_boundary_alignment_ok": true,
+    "container_sanity_ok": true
+  },
+  "reference_gap": {
+    "score": 0.72,
+    "top_gaps": ["hook energy lower than reference", "cut cadence 20% slower"]
+  },
+  "retry_directives": [
+    {
+      "beat_id": "b02",
+      "skill": "compositor",
+      "params": {"fitted_size_delta_px": -4}
+    }
+  ]
+}

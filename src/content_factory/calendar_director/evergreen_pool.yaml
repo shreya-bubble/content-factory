@@ -1,0 +1,15 @@
+# Ideas that work at any time. The planner picks from these when there is no
+# good trend. Replace them with your own.
+items:
+  - pillar: how_to
+    headline: "The question customers ask us most, answered"
+    cta_keyword: ANSWER
+  - pillar: behind_the_scenes
+    headline: "How we make what we make"
+    cta_keyword: BEHIND
+  - pillar: customer_stories
+    headline: "What a customer taught us"
+    cta_keyword: STORY
+  - pillar: opinion
+    headline: "A common mistake in our field"
+    cta_keyword: MISTAKE

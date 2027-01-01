@@ -1,0 +1,16 @@
+# Where the trend finder looks. It is paused until you set
+# CALENDAR_DIRECTOR_PAUSED=false in .env.
+reddit:
+  subreddits: []        # e.g. [Baking, smallbusiness]
+  min_upvotes: 30
+  max_age_hours: 72
+
+google_news:
+  seed_terms: []        # e.g. ["sourdough", "home baking"]
+  region: IN
+
+hard_rejects:
+  - celebrity_gossip
+  - political
+
+score_boost_keywords: {}

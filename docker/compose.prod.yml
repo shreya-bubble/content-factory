@@ -1,0 +1,234 @@
+# Production stack for one server (about 8 GB of memory, Ubuntu 24.04).
+#
+# Deploy:
+#   docker compose --env-file /opt/content-factory/.env -f docker/compose.prod.yml up -d --build
+#
+# Secrets: /opt/content-factory/.env (chmod 600). Never committed.
+
+services:
+  cf_postgres:
+    image: pgvector/pgvector:pg16
+    container_name: cf_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: content_factory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}
+      POSTGRES_DB: content_factory
+    volumes:
+      - cf_postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "content_factory"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Not exposed on host — reachable only via the compose network.
+
+  cf_redis:
+    image: redis:7-alpine
+    container_name: cf_redis
+    restart: unless-stopped
+    volumes:
+      - cf_redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    # Not exposed on host.
+
+  cf_scheduler:
+    image: content-factory:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: cf_scheduler
+    restart: unless-stopped
+    env_file: /opt/content-factory/.env
+    environment:
+      # APScheduler CronTrigger picks up tz from the OS via tzlocal at trigger
+      # construction time. Without this, every "06:30 IST" cron fires at 06:30
+      # UTC (= 12:00 IST). The scheduler-level timezone="Asia/Kolkata"
+      # in build_scheduler() is not enough — CronTrigger ignores it.
+      TZ: Asia/Kolkata
+    depends_on:
+      cf_postgres:
+        condition: service_healthy
+      cf_redis:
+        condition: service_started
+    volumes:
+      - cf_generated_images:/app/generated_images
+      - cf_packet_state:/app/state
+      - /opt/content-factory/credentials:/app/credentials:ro
+      # content_drafts is the calendar + daily-packet source-of-truth. The
+      # regen job rewrites CONTENT_CALENDAR_15_DAYS.md daily and the packet
+      # runner reads daily_packets/<date>.md. Bind-mount the host repo so
+      # `git pull` on the host (latest packet edits) is visible inside the
+      # container without rebuilds, and the regen's writes survive the
+      # container lifecycle. Without this, /app/content_drafts is whatever
+      # was COPYed at image build time (currently nothing — it's not in
+      # the Dockerfile), so morning_digest + calendar_regen crash with
+      # FileNotFoundError on the calendar md.
+      - /opt/content-factory/content_drafts:/app/content_drafts
+      # Your own documents, read-only. Set CONTENT_FACTORY_DOCS_PATH to /app/our_data/docs.
+      - /opt/content-factory/our_data:/app/our_data:ro
+
+  # FastAPI surface that wraps drafting.draft_from_brief for in-cluster callers
+  # (your other tools). Same image as cf_scheduler, different
+  # command. Reachable on the compose network only — no host port, no Caddy
+  # route. Auth: Authorization: Bearer <DRAFTING_API_SHARED_SECRET>.
+  cf_drafting_api:
+    image: content-factory:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: cf_drafting_api
+    restart: unless-stopped
+    env_file: /opt/content-factory/.env
+    command:
+      - "uvicorn"
+      - "content_factory.api.drafting_api:app"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "3200"
+    depends_on:
+      cf_postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3200/healthz', timeout=2).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Elasticsearch for Temporal visibility. Postiz v2.x registers >3 Text-typed
+  # search attributes on boot, which Temporal's SQL visibility schema cannot
+  # accept (3 Text columns hardcoded). With ES enabled, search-attribute
+  # registration succeeds and the Postiz NestJS backend can finish startup
+  # and bind :3000. ~256MB heap, ~512MB total — fine on the 8GB t3.large.
+  cf_temporal_es:
+    image: elasticsearch:7.16.2
+    container_name: cf_temporal_es
+    restart: unless-stopped
+    environment:
+      - cluster.routing.allocation.disk.threshold_enabled=true
+      - cluster.routing.allocation.disk.watermark.low=512mb
+      - cluster.routing.allocation.disk.watermark.high=256mb
+      - cluster.routing.allocation.disk.watermark.flood_stage=128mb
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+      - xpack.security.enabled=false
+    volumes:
+      - cf_temporal_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Temporal — workflow orchestrator that Postiz v2.x requires for scheduled
+  # post execution. We run the auto-setup image which provisions schemas on
+  # first boot, backed by cf_postgres (separate `temporal` and
+  # `temporal_visibility` DBs) plus cf_temporal_es for search-attribute
+  # visibility. We initially tried ENABLE_ES=false (SQL visibility) to save
+  # ~1GB RAM, but Postiz registers more Text search attributes than SQL
+  # visibility's 3-column hard limit allows, so the Postiz backend crashed
+  # before binding :3000. ES is the supported path.
+  cf_temporal:
+    image: temporalio/auto-setup:1.25.2
+    container_name: cf_temporal
+    restart: unless-stopped
+    depends_on:
+      cf_postgres:
+        condition: service_healthy
+      cf_temporal_es:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: cf_postgres
+      POSTGRES_USER: content_factory
+      POSTGRES_PWD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}"
+      DBNAME: temporal
+      VISIBILITY_DBNAME: temporal_visibility
+      ENABLE_ES: "true"
+      ES_SEEDS: cf_temporal_es
+      ES_VERSION: v7
+      # Auto-setup creates the schemas on first run, then runs the server.
+      # Subsequent boots no-op the migration step.
+    # No host port; cf_postiz reaches it on the compose network at :7233.
+
+  # Postiz — social scheduler. Reachable on the compose network only; Caddy
+  # publishes it at https://${POSTIZ_DOMAIN}. OAuth callbacks (LinkedIn, Meta)
+  # require HTTPS, which Caddy supplies automatically once DNS points at the
+  # box and ports 80 + 443 are open on the EC2 security group.
+  cf_postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    container_name: cf_postiz
+    restart: unless-stopped
+    env_file: /opt/content-factory/.env
+    depends_on:
+      cf_postgres:
+        condition: service_healthy
+      cf_redis:
+        condition: service_started
+      cf_temporal:
+        condition: service_started
+    environment:
+      DATABASE_URL: "postgresql://content_factory:${POSTGRES_PASSWORD}@cf_postgres:5432/postiz"
+      REDIS_URL: "redis://cf_redis:6379"
+      MAIN_URL: "https://${POSTIZ_DOMAIN}"
+      FRONTEND_URL: "https://${POSTIZ_DOMAIN}"
+      NEXT_PUBLIC_BACKEND_URL: "https://${POSTIZ_DOMAIN}/api"
+      BACKEND_INTERNAL_URL: "http://localhost:3000"
+      TEMPORAL_ADDRESS: "cf_temporal:7233"
+      JWT_SECRET: "${POSTIZ_JWT_SECRET:?POSTIZ_JWT_SECRET required (run: openssl rand -hex 32)}"
+      # Storage backend: Cloudflare R2 (S3-API).
+      # Postiz's "cloudflare" provider is an S3 client hardcoded to
+      # https://${ACCOUNT_ID}.r2.cloudflarestorage.com so it must be R2,
+      # not arbitrary S3.
+      STORAGE_PROVIDER: "cloudflare"
+      CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID required for R2 storage}"
+      CLOUDFLARE_ACCESS_KEY: "${CLOUDFLARE_ACCESS_KEY}"
+      CLOUDFLARE_SECRET_ACCESS_KEY: "${CLOUDFLARE_SECRET_ACCESS_KEY}"
+      CLOUDFLARE_REGION: "${CLOUDFLARE_REGION:-auto}"
+      CLOUDFLARE_BUCKETNAME: "${CLOUDFLARE_BUCKETNAME}"
+      CLOUDFLARE_BUCKET_URL: "${CLOUDFLARE_BUCKET_URL}"
+      # UPLOAD_DIRECTORY is harmless when storage_provider=cloudflare; Postiz
+      # reads it on startup either way. Kept so the cf_postiz_uploads volume
+      # below still serves any pre-existing local uploads in the UI media
+      # library.
+      UPLOAD_DIRECTORY: "/uploads"
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: "/uploads"
+      IS_GENERAL: "true"
+      # Auto-engagement features must stay OFF — fake engagement costs a
+      # brand its credibility. Do not enable POSTIZ_AUTO_LIKE/COMMENT.
+    volumes:
+      - cf_postiz_data:/app/data
+      - cf_postiz_uploads:/uploads
+    # No host port; Caddy reaches it on the compose network.
+
+  cf_caddy:
+    image: caddy:2-alpine
+    container_name: cf_caddy
+    restart: unless-stopped
+    depends_on:
+      - cf_postiz
+    environment:
+      POSTIZ_DOMAIN: "${POSTIZ_DOMAIN:?POSTIZ_DOMAIN required (e.g. postiz.example.com)}"
+      ACME_EMAIL: "${ACME_EMAIL:?ACME_EMAIL required}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - cf_caddy_data:/data
+      - cf_caddy_config:/config
+
+volumes:
+  cf_postgres_data:
+  cf_redis_data:
+  cf_generated_images:
+  cf_packet_state:
+  cf_postiz_data:
+  cf_postiz_uploads:
+  cf_caddy_data:
+  cf_caddy_config:
+  cf_temporal_es_data:

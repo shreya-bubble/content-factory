@@ -1,0 +1,6 @@
+{
+  "grade": "tune",
+  "reason": "Typography clips the right edge for 0.4s around the DON'T TELL YOU reveal.",
+  "suggested_fix": "Reduce fitted_size by 4px for lines > 8 chars per word.",
+  "attributed_skill": "compositor"
+}
